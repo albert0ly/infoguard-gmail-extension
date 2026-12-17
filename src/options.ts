@@ -8,6 +8,7 @@ async function load() {
   $<HTMLSelectElement>('apiMode').value = s.apiMode;
   $<HTMLInputElement>('apiBaseUrl').value = s.apiBaseUrl;
   $<HTMLInputElement>('oauthClientId').value = s.oauthClientId;
+  $<HTMLInputElement>('rest02BaseUrl').value = s.rest02BaseUrl;
   $<HTMLInputElement>('marker').value = s.marker;
   $<HTMLInputElement>('anchorSelector').value = s.anchorSelector;
   $('redirect').textContent = chrome.identity.getRedirectURL();
@@ -20,6 +21,7 @@ $('save').addEventListener('click', async () => {
     apiMode: $<HTMLSelectElement>('apiMode').value as Settings['apiMode'],
     apiBaseUrl: $<HTMLInputElement>('apiBaseUrl').value.trim(),
     oauthClientId: $<HTMLInputElement>('oauthClientId').value.trim(),
+    rest02BaseUrl: $<HTMLInputElement>('rest02BaseUrl').value.trim(),
     marker: $<HTMLInputElement>('marker').value.trim() || DEFAULTS.marker,
     anchorSelector: $<HTMLInputElement>('anchorSelector').value.trim()
   };

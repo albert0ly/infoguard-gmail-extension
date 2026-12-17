@@ -1,4 +1,4 @@
-import type { PhoneItem, Req, Res } from '../shared/types';
+import type { PhoneItem, Req, Res, RestLogEntry, RestSanitizationParams, RestSendReportRequest } from '../shared/types';
 import { EXTENSION_BUILD_ID, EXTENSION_VERSION } from '../shared/generated-version';
 import { normalizeMobile } from '../shared/validation';
 import {
@@ -6,6 +6,7 @@ import {
   clearComposeSecureSendVisual,
   getBody,
   getRecipients,
+  getSenderEmail,
   hasMarker,
   removeMarker,
   sendCompose,
@@ -14,15 +15,28 @@ import {
 import { settings } from './state';
 
 function send<T>(req: Req): Promise<T> {
+  console.log('[InfoGuard] Sending extension request', req);
   return new Promise((resolve, reject) => {
     try {
       chrome.runtime.sendMessage(req, (res: Res | undefined) => {
         const err = chrome.runtime.lastError;
-        if (err) return reject(new Error(err.message));
-        if (!res) return reject(new Error('No response from extension.'));
-        res.ok ? resolve(res.data as T) : reject(new Error(res.error));
+        if (err) {
+          console.error('[InfoGuard] Extension request failed before response', { req, error: err.message });
+          return reject(new Error(err.message));
+        }
+        if (!res) {
+          console.error('[InfoGuard] Extension request returned no response', req);
+          return reject(new Error('No response from extension.'));
+        }
+        if (!res.ok) {
+          console.error('[InfoGuard] Extension request returned error', { req, error: res.error });
+          return reject(new Error(res.error));
+        }
+        console.log('[InfoGuard] Extension request succeeded', { req, data: res.data });
+        resolve(res.data as T);
       });
     } catch (e) {
+      console.error('[InfoGuard] Extension request threw before send', { req, error: e });
       reject(new Error('Extension was reloaded. Refresh the Gmail tab.'));
     }
   });
@@ -72,6 +86,11 @@ export class ComposeUI {
   private pillSecure: boolean | null = null;
   private sendSecureEnabled = false;
   private secureRecipientsSig = '';
+  private senderEmail: string | null = null;
+  private sanitarizationLoadedFor: string | null = null;
+  private sanitarizationParams: RestSanitizationParams | null = null;
+  private reportInitialized = false;
+  private logEntries: RestLogEntry[] = [];
 
   constructor(private compose: HTMLElement) {
     const style = document.createElement('style');
@@ -109,6 +128,21 @@ export class ComposeUI {
     const hidden = r.width === 0 || r.height === 0;
     this.host.style.display = hidden ? 'none' : '';
     if (hidden) return;
+
+    const senderEmail = getSenderEmail(this.compose);
+    if (senderEmail && senderEmail !== this.senderEmail) {
+      this.senderEmail = senderEmail;
+      this.sanitarizationLoadedFor = null;
+      this.sanitarizationParams = null;
+      this.reportInitialized = false;
+      this.logEntries = [];
+      this.stored.clear();
+      this.lastSig = '';
+    }
+
+    if (this.senderEmail && this.sanitarizationLoadedFor !== this.senderEmail && !this.busy) {
+      void this.loadSanitarizationParams(this.senderEmail);
+    }
 
     const currentSig = getRecipients(this.compose).join(',');
 
@@ -192,6 +226,109 @@ export class ComposeUI {
     this.render();
   }
 
+  private async loadSanitarizationParams(senderEmail: string): Promise<void> {
+    this.busy = true;
+    this.appendLog('Loading sender settings', 'Information');
+    this.setStatus('Loading sender settings...', '');
+    try {
+      const response = await send<RestSanitizationParams>({
+        type: 'rest02-get-sanitization-params',
+        email: senderEmail
+      });
+      this.sanitarizationParams = response;
+      this.sanitarizationLoadedFor = senderEmail;
+      this.appendLog('Loaded sender settings', 'Information');
+      this.setStatus('', '');
+      await this.refresh();
+      await this.initializeReportTransaction();
+    } catch (e) {
+      console.error('[InfoGuard] Failed to load sender settings', {
+        senderEmail,
+        error: e,
+        rest02BaseUrl: settings.rest02BaseUrl,
+        apiBaseUrl: settings.apiBaseUrl
+      });
+      this.appendLog('Failed to load sender settings: ' + (e as Error).message, 'Error');
+      this.setStatus('Failed to load sender settings: ' + (e as Error).message, 'err');
+    } finally {
+      this.busy = false;
+      this.render();
+    }
+  }
+
+  private appendLog(message: string, level: string): void {
+    this.logEntries.push({
+      message,
+      level,
+      timestamp: new Date().toISOString()
+    });
+  }
+
+  private getRequestBodyText(): string {
+    return (getBody(this.compose)?.innerText || '').trim();
+  }
+
+  private buildReportRequest(counter: number): RestSendReportRequest {
+    if (!this.senderEmail) throw new Error('Sender email not found.');
+
+    return {
+      sender: {
+        viewName: this.senderEmail,
+        eMail: this.senderEmail,
+        userName: this.senderEmail,
+        isSender: true
+      },
+      recipients: this.emails.map((email) => ({
+        viewName: email,
+        eMail: email,
+        userName: email,
+        phone: this.currentValue(email),
+        isSecureSending: true,
+        mailRecipientType: 0
+      })),
+      files: [],
+      subject: document.title || '',
+      body: this.getRequestBodyText(),
+      counter,
+      cltParams: this.sanitarizationParams?.rowValue || '',
+      senderEmail: this.senderEmail
+    };
+  }
+
+  private async initializeReportTransaction(): Promise<void> {
+    if (this.reportInitialized || !this.senderEmail || !this.sanitarizationLoadedFor) return;
+
+    try {
+      this.appendLog('Sending initial report transaction', 'Information');
+      await send<unknown>({
+        type: 'rest02-add-report-transaction',
+        payload: this.buildReportRequest(1)
+      });
+      this.reportInitialized = true;
+      this.appendLog('Initial report transaction completed', 'Information');
+      await this.flushLogs();
+    } catch (e) {
+      this.appendLog('Initial report transaction failed: ' + (e as Error).message, 'Error');
+      await this.flushLogs();
+      throw e;
+    }
+  }
+
+  private async flushLogs(): Promise<void> {
+    if (!this.logEntries.length || !this.senderEmail) return;
+    const logs = [...this.logEntries];
+    try {
+      await send<unknown>({
+        type: 'rest02-send-log',
+        email: this.senderEmail,
+        logContent: logs
+      });
+      this.logEntries = [];
+    } catch {
+      // Keep logs for the next attempt.
+    }
+  }
+
   private setStatus(text: string, kind: Kind) {
     this.status = { text, kind };
     const el = this.panel.querySelector('.status');
@@ -256,7 +393,7 @@ export class ComposeUI {
     const make = document.createElement('button');
     make.className = 'primary';
     make.textContent = 'Make Secure';
-    make.disabled = this.busy || !this.emails.length;
+    make.disabled = this.busy || !this.senderEmail || !this.sanitarizationLoadedFor || !this.emails.length;
     make.addEventListener('click', () => void this.makeSecure());
     btns.append(make);
 
@@ -300,7 +437,7 @@ export class ComposeUI {
 
     const meta = document.createElement('div');
     meta.className = 'meta';
-    meta.textContent = `Version ${EXTENSION_VERSION} · Build ${EXTENSION_BUILD_ID}`;
+    meta.textContent = `Version ${EXTENSION_VERSION} · Build ${EXTENSION_BUILD_ID}${this.senderEmail ? ` · Sender ${this.senderEmail}` : ''}`;
     p.append(meta);
   }
 
@@ -348,6 +485,13 @@ export class ComposeUI {
           this.values.set(c.email, c.mobile);
         }
       }
+
+      this.appendLog(sendAfter ? 'Sending secure report transaction' : 'Preparing secure report transaction', 'Information');
+      await send<unknown>({
+        type: 'rest02-add-report-transaction',
+        payload: this.buildReportRequest(sendAfter ? 2 : 1)
+      });
+
       addMarker(this.compose, settings.marker);
       this.secureRecipientsSig = this.emails.join(',');
       this.sendSecureEnabled = true;
@@ -355,18 +499,25 @@ export class ComposeUI {
       this.render();
       if (sendAfter) {
         if (!sendCompose(this.compose)) {
+          this.appendLog('Secure send button was not found', 'Error');
+          await this.flushLogs();
           this.setStatus('Secure saved, but Gmail Send button was not found.', 'err');
           this.update();
           return false;
         }
+        this.appendLog('Secure email sent from Gmail compose', 'Information');
         this.setStatus('Sending secure email...', 'ok');
       } else {
+        this.appendLog('Secure state prepared successfully', 'Information');
         this.setStatus('Secure. You can now send with Send Secure.', 'ok');
       }
+      await this.flushLogs();
       this.update();
       return true;
     } catch (e) {
       this.busy = false;
+      this.appendLog('Secure flow failed: ' + (e as Error).message, 'Error');
+      await this.flushLogs();
       this.render();
       this.setStatus('Failed: ' + (e as Error).message, 'err');
       return false;

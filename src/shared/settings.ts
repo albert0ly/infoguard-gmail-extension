@@ -2,6 +2,7 @@ export interface Settings {
   apiMode: 'mock' | 'live';
   apiBaseUrl: string;
   oauthClientId: string;
+  rest02BaseUrl: string;
   marker: string;
   anchorSelector: string;
 }

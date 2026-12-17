@@ -124,6 +124,24 @@ export function getRecipients(compose: HTMLElement): string[] {
   return Array.from(found).sort();
 }
 
+export function getSenderEmail(compose: HTMLElement): string | null {
+  const fromField = compose.querySelector<HTMLElement>(SEL.senderField);
+  const raw =
+    fromField?.getAttribute('email') ||
+    fromField?.getAttribute('data-hovercard-id') ||
+    fromField?.getAttribute('data-email') ||
+    fromField?.textContent ||
+    '';
+  const cleaned = raw.replace(/[()<>\s]+/g, ' ');
+  const match = cleaned.match(EMAIL_IN_TEXT);
+  if (match) return match[0].toLowerCase();
+
+  const account = document.querySelector<HTMLElement>(SEL.accountButton);
+  const accountLabel = (account?.getAttribute('aria-label') || '').replace(/[()<>\s]+/g, ' ');
+  const accountMatch = accountLabel.match(EMAIL_IN_TEXT);
+  return accountMatch ? accountMatch[0].toLowerCase() : null;
+}
+
 function fireInput(body: HTMLElement) {
   body.dispatchEvent(new InputEvent('input', { bubbles: true }));
 }

@@ -31,6 +31,8 @@ export const SEL = {
   ].join(','),
   /** Recipient chips carry the e-mail in one of these. */
   recipientChip: '[data-hovercard-id], span[email], div[email]',
+  /** Sender chip / from selector in compose. */
+  senderField: '[name="from"] [data-hovercard-id], [name="from"] [email], [name="from"]',
   /** Ignore chips that are not recipients. */
   recipientIgnore: '[name="from"], [g_editable="true"]'
 };

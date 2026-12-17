@@ -33,6 +33,11 @@
     <small>Live mode only. Authorized redirect URI must be: <code id="redirect"></code></small>
   </label>
 
+  <label>REST02 base URL
+    <input id="rest02BaseUrl" placeholder="https://rest02.example.com" />
+    <small>Optional. Used for REST02 endpoints: GET /api/outlookproxy/getuserdata, POST /api/outlookproxy/GetSanitarizationParamsByEmail, POST /api/outlookproxy/AddNewReportTransactionExtExchangeDLP, POST /api/outlookproxy/SendLogToServer. If empty, API base URL is used.</small>
+  </label>
+
   <label>Marker text
     <input id="marker" />
     <small>Appended to the body when a mail is made secure; the Gmail routing rule matches it.</small>
