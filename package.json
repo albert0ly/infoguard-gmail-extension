@@ -1,6 +1,6 @@
 {
   "name": "infoguard-gmail-extension",
-  "version": "0.1.13",
+  "version": "0.2.15",
   "private": true,
   "description": "InfoGuard for Gmail - Chrome extension (Manifest V3, TypeScript)",
   "scripts": {
@@ -10,6 +10,8 @@
     "build": "tsx scripts/build.ts",
     "prewatch": "tsx scripts/generate-version.ts",
     "watch": "tsx scripts/build.ts --watch",
+    "rest02:run": "dotnet run --project REST02\\InfoGuard.RestApi\\InfoGuard.RestApi.csproj --launch-profile InfoGuard.RestApi",
+    "dev": "npm run build && npm run rest02:run",
     "zip": "npm run build && tsx scripts/zip.ts",
     "version:bump": "tsx scripts/bump-version.ts"
   },

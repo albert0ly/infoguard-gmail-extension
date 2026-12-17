@@ -1,5 +1,16 @@
 import { build, context } from 'esbuild';
 import { cpSync, mkdirSync, rmSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+
+function buildRest02() {
+  const result = spawnSync('dotnet', ['build', 'REST02\\InfoGuard.Rest.slnx'], {
+    stdio: 'inherit'
+  });
+
+  if (result.status !== 0) {
+    throw new Error(`REST02 build failed with exit code ${result.status ?? 1}`);
+  }
+}
 
 const main = async () => {
   const watch = process.argv.includes('--watch');
@@ -31,7 +42,8 @@ const main = async () => {
   }
 
   await build(options);
-  console.log('Built to dist/');
+  buildRest02();
+  console.log('Built extension to dist/ and REST02 successfully.');
 };
 
 void main();

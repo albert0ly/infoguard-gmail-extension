@@ -18,7 +18,8 @@ Unlike the add-on, the extension can read and delete the marker, so the state is
 
 ```
 npm install
-npm run build          # output in dist/
+npm run build          # output in dist/ + builds REST02
+npm run dev            # builds everything and runs REST02 on https://localhost:7043
 ```
 
 Chrome: `chrome://extensions` > Developer mode > **Load unpacked** > select the `dist` folder.
@@ -40,6 +41,12 @@ Versioning workflow (similar to the add-on):
   - `POST /api/phones/save` `{ "items": [ { "email": "a@x.com", "mobile": "+972..." } ] }`
   - Header `Authorization: Bearer <Google ID token>`
 - **OAuth client ID**: live mode. Google Cloud Console > Credentials > OAuth client ID, type **Web application**; Authorized redirect URI = the value shown on the Options page (`https://<extension-id>.chromiumapp.org/`). The ID changes if the unpacked folder path changes.
+- **REST02 base URL**: optional base URL for the new REST02 service. Endpoints:
+  - `GET /api/outlookproxy/getuserdata`
+  - `POST /api/outlookproxy/GetSanitarizationParamsByEmail`
+  - `POST /api/outlookproxy/AddNewReportTransactionExtExchangeDLP`
+  - `POST /api/outlookproxy/SendLogToServer`
+  If empty, the extension falls back to **API base URL**.
 - **Marker text**, **Top-bar anchor selector** (only if auto placement breaks).
 - Version and build ID are displayed at the bottom of the options page and in the compose security panel.
 
@@ -81,3 +88,6 @@ The project typechecks and builds. It has NOT been run against Gmail. Everything
 - Whether Gmail keeps the marker `div` exactly as inserted when sending (the routing rule only needs the marker text).
 - Live auth: `launchWebAuthFlow` with `response_type=id_token`, and the redirect URI registration.
 - Marker is visible text in the sent mail until the server strips it; no custom header can be set from Gmail web.
+
+
+

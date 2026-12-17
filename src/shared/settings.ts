@@ -11,6 +11,7 @@ export const DEFAULTS: Settings = {
   apiMode: 'mock',
   apiBaseUrl: '',
   oauthClientId: '',
+  rest02BaseUrl: 'https://localhost:7043',
   marker: '[[INFOGUARD-SECURE:1]]',
   anchorSelector: ''
 };
