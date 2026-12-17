@@ -6,7 +6,8 @@
 <style>
   body { font: 14px system-ui, sans-serif; max-width: 640px; margin: 32px auto; color: #202124; }
   label { display: block; margin-top: 16px; font-weight: 600; }
-  input, select { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; font: inherit; }
+  input, select, textarea { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; font: inherit; }
+  textarea { min-height: 72px; resize: vertical; }
   small { color: #5f6368; font-weight: 400; display: block; margin-top: 2px; }
   button { margin-top: 24px; padding: 8px 18px; font: inherit; background: #0b5fff; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
   #status { margin-left: 12px; }
@@ -39,7 +40,7 @@
   </label>
 
   <label>Marker text
-    <input id="marker" />
+    <textarea id="marker"></textarea>
     <small>Appended to the body when a mail is made secure; the Gmail routing rule matches it.</small>
   </label>
 

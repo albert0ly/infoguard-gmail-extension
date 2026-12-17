@@ -12,7 +12,7 @@ export const DEFAULTS: Settings = {
   apiBaseUrl: '',
   oauthClientId: '',
   rest02BaseUrl: 'https://localhost:7043',
-  marker: '[[INFOGUARD-SECURE:1]]',
+  marker: 'This message was sent securely and encrypted by the InfoBay System.\n##Reference##: ${Guid}',
   anchorSelector: ''
 };
 

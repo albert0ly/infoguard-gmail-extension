@@ -146,19 +146,35 @@ function fireInput(body: HTMLElement) {
   body.dispatchEvent(new InputEvent('input', { bubbles: true }));
 }
 
+function buildMarkerText(template: string): string {
+  return template.replace(/\\n/g, '\n').replace(/\$\{Guid\}/g, crypto.randomUUID());
+}
+
+function getMarkerNodes(body: HTMLElement): HTMLElement[] {
+  return Array.from(body.querySelectorAll<HTMLElement>('[data-infoguard-marker]'));
+}
+
 export function hasMarker(compose: HTMLElement, marker: string): boolean {
   const body = getBody(compose);
-  return !!body && (body.textContent || '').includes(marker);
+  return !!body && (getMarkerNodes(body).length > 0 || (body.textContent || '').includes(marker));
 }
 
 /** Idempotent: never adds a second marker. */
 export function addMarker(compose: HTMLElement, marker: string): boolean {
   const body = getBody(compose);
   if (!body) return false;
-  if ((body.textContent || '').includes(marker)) return true;
+  if (getMarkerNodes(body).length > 0 || (body.textContent || '').includes(marker)) return true;
+  const markerText = buildMarkerText(marker);
   const div = document.createElement('div');
   div.setAttribute('data-infoguard-marker', '1');
-  div.textContent = marker;
+  div.style.marginTop = '16px';
+  div.style.paddingTop = '12px';
+  div.style.borderTop = '1px solid #dadce0';
+  div.style.color = '#5f6368';
+  div.style.fontSize = '12px';
+  div.style.lineHeight = '1.5';
+  div.style.whiteSpace = 'pre-wrap';
+  div.textContent = markerText;
   body.appendChild(div);
   fireInput(body);
   return true;

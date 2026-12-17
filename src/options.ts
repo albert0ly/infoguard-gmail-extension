@@ -9,7 +9,7 @@ async function load() {
   $<HTMLInputElement>('apiBaseUrl').value = s.apiBaseUrl;
   $<HTMLInputElement>('oauthClientId').value = s.oauthClientId;
   $<HTMLInputElement>('rest02BaseUrl').value = s.rest02BaseUrl;
-  $<HTMLInputElement>('marker').value = s.marker;
+  $<HTMLTextAreaElement>('marker').value = s.marker;
   $<HTMLInputElement>('anchorSelector').value = s.anchorSelector;
   $('redirect').textContent = chrome.identity.getRedirectURL();
   $('versionMeta').textContent = `Version ${EXTENSION_VERSION} · Build ${EXTENSION_BUILD_ID}`;
@@ -22,7 +22,7 @@ $('save').addEventListener('click', async () => {
     apiBaseUrl: $<HTMLInputElement>('apiBaseUrl').value.trim(),
     oauthClientId: $<HTMLInputElement>('oauthClientId').value.trim(),
     rest02BaseUrl: $<HTMLInputElement>('rest02BaseUrl').value.trim(),
-    marker: $<HTMLInputElement>('marker').value.trim() || DEFAULTS.marker,
+    marker: $<HTMLTextAreaElement>('marker').value.trim() || DEFAULTS.marker,
     anchorSelector: $<HTMLInputElement>('anchorSelector').value.trim()
   };
   try {
