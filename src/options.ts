@@ -3,8 +3,18 @@ import { EXTENSION_BUILD_ID, EXTENSION_VERSION } from './shared/generated-versio
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
+function applyTheme(theme: Settings['theme']): void {
+  document.body.classList.toggle('theme-old', theme === 'old');
+  document.body.classList.toggle('theme-new', theme === 'new');
+  $('pageIntro').textContent =
+    theme === 'new'
+      ? 'Configure API access, Gmail integration, and the UI theme. The new theme applies across the extension UI, while the old theme preserves the current look.'
+      : 'InfoGuard for Gmail - settings';
+}
+
 async function load() {
   const s = await getSettings();
+  applyTheme(s.theme);
   $<HTMLSelectElement>('theme').value = s.theme;
   $<HTMLSelectElement>('apiMode').value = s.apiMode;
   $<HTMLInputElement>('apiBaseUrl').value = s.apiBaseUrl;
@@ -34,10 +44,15 @@ $('save').addEventListener('click', async () => {
       if (!ok) throw new Error('Permission to call the API origin was denied.');
     }
     await saveSettings(s);
+    applyTheme(s.theme);
     status.textContent = 'Saved.';
   } catch (e) {
     status.textContent = 'Error: ' + (e as Error).message;
   }
+});
+
+$<HTMLSelectElement>('theme').addEventListener('change', () => {
+  applyTheme($<HTMLSelectElement>('theme').value as Settings['theme']);
 });
 
 load();

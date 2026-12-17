@@ -5,6 +5,7 @@ const BTN_ID = 'infoguard-compose-secure';
 const STYLE_ID = 'infoguard-topbar-style';
 
 const ICON_SRC = chrome.runtime.getURL('ig-assets/device-database-encryption.svg');
+const OLD_ICON_SRC = 'https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/mail_lock/fill1/48px.svg';
 
 function isNewTheme(): boolean {
   return settings.theme === 'new';
@@ -111,8 +112,11 @@ function injectStyle() {
 }
 
 function applyTheme(btn: HTMLElement): void {
+  const icon = btn.querySelector<HTMLImageElement>('.ig-icon');
   btn.classList.toggle('ig-theme-new', isNewTheme());
   if (isNewTheme()) {
+    if (icon) icon.src = ICON_SRC;
+    btn.style.background = '';
     btn.style.backgroundColor = '';
     btn.style.color = '';
     btn.style.borderRadius = '';
@@ -124,10 +128,18 @@ function applyTheme(btn: HTMLElement): void {
     btn.style.borderStyle = '';
     btn.style.borderWidth = '';
     btn.style.borderColor = '';
+    btn.style.padding = '';
+    btn.style.minWidth = '';
+    btn.style.margin = '';
     btn.style.height = '';
     btn.style.minHeight = '';
     return;
   }
+  if (icon) icon.src = OLD_ICON_SRC;
+  btn.style.background = '';
+  btn.style.padding = '';
+  btn.style.minWidth = '';
+  btn.style.margin = '';
   syncWithNativeComposeStyle(btn);
 }
 

@@ -1,6 +1,6 @@
 {
   "name": "infoguard-gmail-extension",
-  "version": "0.2.20",
+  "version": "0.2.23",
   "private": true,
   "description": "InfoGuard for Gmail - Chrome extension (Manifest V3, TypeScript)",
   "scripts": {

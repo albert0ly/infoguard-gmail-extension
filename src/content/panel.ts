@@ -78,7 +78,8 @@ const CSS = `
   .panel.theme-new {
     width: 360px;
     padding: 0;
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
     border-radius: 14px;
     border: 1px solid rgba(255,255,255,.2);
     box-shadow: rgba(0, 0, 0, 0.12) 0 0 3px 0, rgba(0, 0, 0, 0.04) 0 3px 8px 0, rgba(0, 0, 0, 0.08) 0 4px 16px 0;
@@ -86,63 +87,63 @@ const CSS = `
   }
   .theme-new .head {
     margin: 0;
-    padding: 12px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 7px 10px;
     color: #fff;
     background: linear-gradient(90deg, #ff0007 0%, #ff0007 40%, #3875ea 100%);
   }
   .theme-new .head-main {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
   .theme-new .head-icon {
-    width: 22px;
-    height: 22px;
+    width: 18px;
+    height: 18px;
     flex: 0 0 auto;
   }
   .theme-new .head-copy {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    min-width: 0;
   }
   .theme-new .head-title {
-    font-size: 15px;
-    font-weight: 700;
-    line-height: 1.2;
-  }
-  .theme-new .head-subtitle {
     font-size: 11px;
-    opacity: .92;
+    font-weight: 700;
+    line-height: 1.1;
   }
   .theme-new .x {
     color: #fff;
-    padding: 2px 6px;
+    font-size: 15px;
+    padding: 1px 5px;
     border-radius: 6px;
   }
   .theme-new .x:hover {
     background: rgba(255,255,255,.14);
   }
   .theme-new .panel-body {
-    padding: 16px;
+    padding: 12px;
     background: #fff;
   }
   .theme-new .section-title {
-    margin: 0 0 6px;
-    font-size: 13px;
+    margin: 0 0 3px;
+    font-size: 12px;
     font-weight: 700;
   }
   .theme-new .section-subtitle {
-    margin: 0 0 14px;
-    font-size: 11px;
+    margin: 0 0 8px;
+    font-size: 9px;
     color: rgb(110, 110, 110);
-    line-height: 1.45;
+    line-height: 1.3;
   }
   .theme-new .row {
     display: grid;
     grid-template-columns: 22px 1fr;
-    gap: 10px;
-    margin: 0 0 10px;
-    padding: 12px;
+    gap: 8px;
+    margin: 0 0 8px;
+    padding: 9px 10px;
     border: 1px solid rgb(234, 234, 234);
     border-radius: 7px;
     background: rgb(250, 250, 250);
@@ -156,16 +157,16 @@ const CSS = `
     min-width: 0;
   }
   .theme-new .row label {
-    margin: 0 0 8px;
+    margin: 0 0 6px;
     color: rgb(38, 38, 38);
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
   }
   .theme-new .input-wrap {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 0 10px;
+    gap: 6px;
+    padding: 0 8px;
     border: 1px solid rgb(218, 218, 218);
     border-radius: 7px;
     background: #fff;
@@ -182,20 +183,22 @@ const CSS = `
   }
   .theme-new .row input {
     margin: 0;
-    padding: 10px 0;
+    padding: 7px 0;
     border: 0;
     border-radius: 0;
     background: transparent;
+    font-size: 12px;
   }
   .theme-new .row input:focus {
     outline: none;
   }
   .theme-new .status {
-    margin: 14px 0 0;
-    padding: 10px 12px;
+    margin: 10px 0 0;
+    padding: 8px 10px;
     border-radius: 7px;
     background: rgb(244, 244, 244);
     color: rgb(110, 110, 110);
+    font-size: 12px;
   }
   .theme-new .status.ok {
     color: #0f7b58;
@@ -206,17 +209,17 @@ const CSS = `
     background: #fde7e9;
   }
   .theme-new .btns {
-    margin-top: 16px;
+    margin-top: 12px;
     gap: 8px;
   }
   .theme-new button {
-    min-height: 38px;
-    padding: 8px 14px;
+    min-height: 34px;
+    padding: 6px 12px;
     border-radius: 7px;
     border: 1px solid rgb(234, 234, 234);
     background: #fff;
     color: rgb(38, 38, 38);
-    font: 600 13px/1 'Segoe UI', Roboto, Arial, sans-serif;
+    font: 600 12px/1 'Segoe UI', Roboto, Arial, sans-serif;
   }
   .theme-new button.primary {
     background: #2764ec;
@@ -238,9 +241,9 @@ const CSS = `
     height: 16px;
   }
   .theme-new .meta {
-    margin-top: 16px;
+    margin-top: 12px;
     color: rgb(110, 110, 110);
-    font-size: 11px;
+    font-size: 10px;
     line-height: 1.45;
   }
 `;
@@ -364,12 +367,12 @@ export class ComposeUI {
         this.panel.style.left = Math.max(4, r.left) + 'px';
         this.panel.style.top = 'auto';
         this.panel.style.bottom = window.innerHeight - (r.top - 34) + 'px';
-        this.panel.style.maxHeight = r.top - 46 + 'px';
+        this.panel.style.maxHeight = Math.max(320, Math.min(560, r.top - 20)) + 'px';
       } else {
         this.panel.style.left = Math.max(4, r.right - 340) + 'px';
         this.panel.style.top = r.top + 50 + 'px';
         this.panel.style.bottom = 'auto';
-        this.panel.style.maxHeight = Math.max(200, window.innerHeight - r.top - 70) + 'px';
+        this.panel.style.maxHeight = Math.max(360, window.innerHeight - r.top - 24) + 'px';
       }
 
       // Recipients changed while the panel is open: re-sync (typed values are kept).
@@ -544,10 +547,7 @@ export class ComposeUI {
     const title = document.createElement('span');
     title.className = 'head-title';
     title.textContent = 'InfoGuard - Make Secure';
-    const subtitle = document.createElement('span');
-    subtitle.className = 'head-subtitle';
-    subtitle.textContent = isNewTheme() ? 'Outlook-inspired secure compose theme' : 'Secure message flow';
-    headCopy.append(title, subtitle);
+    headCopy.append(title);
     titleWrap.append(headIcon, headCopy);
     const x = document.createElement('span');
     x.className = 'x';

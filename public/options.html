@@ -139,6 +139,100 @@
     margin-top: 18px;
     color: var(--ig-subtext);
   }
+
+  body.theme-old {
+    background: #fff;
+    color: #202124;
+    font: 14px system-ui, sans-serif;
+  }
+  body.theme-old .page {
+    max-width: 640px;
+    margin: 32px auto;
+    padding: 0;
+  }
+  body.theme-old .hero {
+    overflow: visible;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+    border: 0;
+  }
+  body.theme-old .hero-bar {
+    display: none;
+  }
+  body.theme-old .hero-copy {
+    padding: 0;
+    background: transparent;
+    border: 0;
+  }
+  body.theme-old .hero-copy p {
+    margin: 0 0 24px;
+    color: #202124;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  body.theme-old .card {
+    margin-top: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  body.theme-old .card h2,
+  body.theme-old .card > p {
+    display: none;
+  }
+  body.theme-old .grid {
+    gap: 0;
+  }
+  body.theme-old label {
+    display: block;
+    margin-top: 16px;
+    font-weight: 600;
+  }
+  body.theme-old input,
+  body.theme-old select,
+  body.theme-old textarea {
+    width: 100%;
+    padding: 8px;
+    margin-top: 4px;
+    border: 1px solid #cfd4da;
+    border-radius: 2px;
+    background: #fff;
+    color: #202124;
+    font: inherit;
+  }
+  body.theme-old input:focus,
+  body.theme-old select:focus,
+  body.theme-old textarea:focus {
+    outline: none;
+    border-color: #0b5fff;
+    background: #fff;
+  }
+  body.theme-old textarea {
+    min-height: 72px;
+  }
+  body.theme-old small {
+    color: #5f6368;
+    margin-top: 2px;
+  }
+  body.theme-old .actions {
+    gap: 12px;
+    margin-top: 24px;
+  }
+  body.theme-old button {
+    padding: 8px 18px;
+    border-radius: 4px;
+    background: #0b5fff;
+  }
+  body.theme-old #status {
+    color: #5f6368;
+  }
+  body.theme-old .meta {
+    margin-top: 0;
+  }
 </style>
 </head>
 <body>
@@ -152,7 +246,7 @@
         <strong>Settings</strong>
       </div>
       <div class="hero-copy">
-        <p>Configure API access, Gmail integration, and the UI theme. The new theme applies across the extension UI, while the old theme preserves the current look.</p>
+        <p id="pageIntro">Configure API access, Gmail integration, and the UI theme. The new theme applies across the extension UI, while the old theme preserves the current look.</p>
       </div>
     </section>
 
