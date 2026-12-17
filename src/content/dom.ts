@@ -1,4 +1,9 @@
 import { SEL } from './selectors';
+import { settings } from './state';
+
+function isNewTheme(): boolean {
+  return settings.theme === 'new';
+}
 
 const EMAIL_IN_TEXT = /[^\s<>,;"']+@[^\s<>,;"']+\.[^\s<>,;"']+/;
 
@@ -50,8 +55,9 @@ export function setComposeSecureSendVisual(compose: HTMLElement): void {
       label.dataset.infoguardOrigText = (label.textContent || '').trim();
     }
 
-    button.style.background = '#188038';
-    button.style.borderColor = '#188038';
+    const secureColor = isNewTheme() ? '#30c38a' : '#188038';
+    button.style.background = secureColor;
+    button.style.borderColor = secureColor;
     button.style.color = '#ffffff';
     button.setAttribute('aria-label', 'Send Secure');
     label.textContent = 'Send Secure';
@@ -61,8 +67,9 @@ export function setComposeSecureSendVisual(compose: HTMLElement): void {
     if (!options.dataset.infoguardOrigStyle) {
       options.dataset.infoguardOrigStyle = options.getAttribute('style') || '';
     }
-    options.style.background = '#188038';
-    options.style.borderColor = '#188038';
+    const secureColor = isNewTheme() ? '#30c38a' : '#188038';
+    options.style.background = secureColor;
+    options.style.borderColor = secureColor;
     options.style.color = '#ffffff';
   }
 }

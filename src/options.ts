@@ -5,6 +5,7 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 
 async function load() {
   const s = await getSettings();
+  $<HTMLSelectElement>('theme').value = s.theme;
   $<HTMLSelectElement>('apiMode').value = s.apiMode;
   $<HTMLInputElement>('apiBaseUrl').value = s.apiBaseUrl;
   $<HTMLInputElement>('oauthClientId').value = s.oauthClientId;
@@ -18,6 +19,7 @@ async function load() {
 $('save').addEventListener('click', async () => {
   const status = $('status');
   const s: Settings = {
+    theme: $<HTMLSelectElement>('theme').value as Settings['theme'],
     apiMode: $<HTMLSelectElement>('apiMode').value as Settings['apiMode'],
     apiBaseUrl: $<HTMLInputElement>('apiBaseUrl').value.trim(),
     oauthClientId: $<HTMLInputElement>('oauthClientId').value.trim(),

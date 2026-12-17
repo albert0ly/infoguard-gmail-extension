@@ -4,8 +4,11 @@ import { settings } from './state';
 const BTN_ID = 'infoguard-compose-secure';
 const STYLE_ID = 'infoguard-topbar-style';
 
-const ICON_SRC =
-  'https://fonts.gstatic.com/s/i/short-term/release/materialsymbolsoutlined/mail_lock/fill1/48px.svg';
+const ICON_SRC = chrome.runtime.getURL('ig-assets/device-database-encryption.svg');
+
+function isNewTheme(): boolean {
+  return settings.theme === 'new';
+}
 
 function findNativeComposeButton(): HTMLElement | null {
   const compose = document.querySelector<HTMLElement>(SEL.composeButton);
@@ -38,6 +41,11 @@ function injectStyle() {
   const st = document.createElement('style');
   st.id = STYLE_ID;
   st.textContent = `
+    :root {
+      --ig-brand-gradient: linear-gradient(90deg, #ff0007 0%, #ff0007 40%, #3875ea 100%);
+      --ig-accent: #2764ec;
+      --ig-shadow-card: rgba(0, 0, 0, 0.12) 0 0 3px 0, rgba(0, 0, 0, 0.04) 0 3px 8px 0, rgba(0, 0, 0, 0.08) 0 4px 16px 0;
+    }
     #${BTN_ID} {
       display: inline-flex;
       align-items: center;
@@ -80,8 +88,47 @@ function injectStyle() {
       right: 240px;
       z-index: 2147483000;
     }
+    #${BTN_ID}.ig-theme-new {
+      min-width: 176px;
+      height: 44px;
+      padding: 0 18px 0 14px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--ig-brand-gradient);
+      color: #fff;
+      font: 600 14px/20px 'Segoe UI', Roboto, Arial, sans-serif;
+      box-shadow: var(--ig-shadow-card);
+    }
+    #${BTN_ID}.ig-theme-new:hover {
+      filter: brightness(.99);
+    }
+    #${BTN_ID}.ig-theme-new .ig-icon {
+      width: 22px;
+      height: 22px;
+    }
   `;
   document.head.appendChild(st);
+}
+
+function applyTheme(btn: HTMLElement): void {
+  btn.classList.toggle('ig-theme-new', isNewTheme());
+  if (isNewTheme()) {
+    btn.style.backgroundColor = '';
+    btn.style.color = '';
+    btn.style.borderRadius = '';
+    btn.style.boxShadow = '';
+    btn.style.fontFamily = '';
+    btn.style.fontSize = '';
+    btn.style.fontWeight = '';
+    btn.style.lineHeight = '';
+    btn.style.borderStyle = '';
+    btn.style.borderWidth = '';
+    btn.style.borderColor = '';
+    btn.style.height = '';
+    btn.style.minHeight = '';
+    return;
+  }
+  syncWithNativeComposeStyle(btn);
 }
 
 function findInsertion(): { parent: HTMLElement; before: Element | null } | null {
@@ -120,7 +167,7 @@ export function ensureTopbarButton(onClick: () => void): void {
   let btn = document.getElementById(BTN_ID);
 
   if (btn?.isConnected) {
-    syncWithNativeComposeStyle(btn);
+    applyTheme(btn);
     // If the automatic placement ended up outside the top bar, switch to the floating fallback.
     const r = btn.getBoundingClientRect();
     if (!btn.classList.contains('ig-floating') && (r.width === 0 || r.top > 90)) {
@@ -147,7 +194,7 @@ export function ensureTopbarButton(onClick: () => void): void {
   label.textContent = 'Compose Secure';
 
   btn.append(icon, label);
-  syncWithNativeComposeStyle(btn);
+  applyTheme(btn);
   btn.addEventListener('click', (e) => {
     e.preventDefault();
     e.stopPropagation();

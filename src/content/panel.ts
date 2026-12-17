@@ -14,6 +14,15 @@ import {
 } from './dom';
 import { settings } from './state';
 
+const BRAND_ICON_URL = chrome.runtime.getURL('ig-assets/device-database-encryption.svg');
+const RECIPIENT_ICON_URL = chrome.runtime.getURL('ig-assets/recipient-lock.svg');
+const PHONE_ICON_URL = chrome.runtime.getURL('ig-assets/phone.svg');
+const REFRESH_ICON_URL = chrome.runtime.getURL('ig-assets/refresh.svg');
+
+function isNewTheme(): boolean {
+  return settings.theme === 'new';
+}
+
 function send<T>(req: Req): Promise<T> {
   console.log('[InfoGuard] Sending extension request', req);
   return new Promise((resolve, reject) => {
@@ -65,6 +74,175 @@ const CSS = `
   button.primary { background: #0b5fff; border-color: #0b5fff; color: #fff; }
   button.secure { background: #188038; border-color: #188038; color: #fff; }
   button:disabled { opacity: .55; cursor: default; }
+
+  .panel.theme-new {
+    width: 360px;
+    padding: 0;
+    overflow: hidden;
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,.2);
+    box-shadow: rgba(0, 0, 0, 0.12) 0 0 3px 0, rgba(0, 0, 0, 0.04) 0 3px 8px 0, rgba(0, 0, 0, 0.08) 0 4px 16px 0;
+    color: rgb(38, 38, 38);
+  }
+  .theme-new .head {
+    margin: 0;
+    padding: 12px 14px;
+    color: #fff;
+    background: linear-gradient(90deg, #ff0007 0%, #ff0007 40%, #3875ea 100%);
+  }
+  .theme-new .head-main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .theme-new .head-icon {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+  }
+  .theme-new .head-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .theme-new .head-title {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .theme-new .head-subtitle {
+    font-size: 11px;
+    opacity: .92;
+  }
+  .theme-new .x {
+    color: #fff;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .theme-new .x:hover {
+    background: rgba(255,255,255,.14);
+  }
+  .theme-new .panel-body {
+    padding: 16px;
+    background: #fff;
+  }
+  .theme-new .section-title {
+    margin: 0 0 6px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .theme-new .section-subtitle {
+    margin: 0 0 14px;
+    font-size: 11px;
+    color: rgb(110, 110, 110);
+    line-height: 1.45;
+  }
+  .theme-new .row {
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    gap: 10px;
+    margin: 0 0 10px;
+    padding: 12px;
+    border: 1px solid rgb(234, 234, 234);
+    border-radius: 7px;
+    background: rgb(250, 250, 250);
+  }
+  .theme-new .row-icon {
+    width: 22px;
+    height: 22px;
+    margin-top: 2px;
+  }
+  .theme-new .row-main {
+    min-width: 0;
+  }
+  .theme-new .row label {
+    margin: 0 0 8px;
+    color: rgb(38, 38, 38);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .theme-new .input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 10px;
+    border: 1px solid rgb(218, 218, 218);
+    border-radius: 7px;
+    background: #fff;
+  }
+  .theme-new .input-wrap.bad {
+    border-color: rgb(204, 30, 66);
+    background: #fde7e9;
+  }
+  .theme-new .phone-icon {
+    width: 12px;
+    height: 12px;
+    flex: 0 0 auto;
+    opacity: .8;
+  }
+  .theme-new .row input {
+    margin: 0;
+    padding: 10px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+  .theme-new .row input:focus {
+    outline: none;
+  }
+  .theme-new .status {
+    margin: 14px 0 0;
+    padding: 10px 12px;
+    border-radius: 7px;
+    background: rgb(244, 244, 244);
+    color: rgb(110, 110, 110);
+  }
+  .theme-new .status.ok {
+    color: #0f7b58;
+    background: rgba(48, 195, 138, .12);
+  }
+  .theme-new .status.err {
+    color: rgb(204, 30, 66);
+    background: #fde7e9;
+  }
+  .theme-new .btns {
+    margin-top: 16px;
+    gap: 8px;
+  }
+  .theme-new button {
+    min-height: 38px;
+    padding: 8px 14px;
+    border-radius: 7px;
+    border: 1px solid rgb(234, 234, 234);
+    background: #fff;
+    color: rgb(38, 38, 38);
+    font: 600 13px/1 'Segoe UI', Roboto, Arial, sans-serif;
+  }
+  .theme-new button.primary {
+    background: #2764ec;
+    border-color: #2764ec;
+    color: #fff;
+  }
+  .theme-new button.secure {
+    background: #30c38a;
+    border-color: #30c38a;
+    color: #fff;
+  }
+  .theme-new .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .theme-new .icon-btn img {
+    width: 16px;
+    height: 16px;
+  }
+  .theme-new .meta {
+    margin-top: 16px;
+    color: rgb(110, 110, 110);
+    font-size: 11px;
+    line-height: 1.45;
+  }
 `;
 
 type Kind = '' | 'ok' | 'err';
@@ -351,21 +529,79 @@ export class ComposeUI {
   private render() {
     const p = this.panel;
     p.textContent = '';
+    p.classList.toggle('theme-new', isNewTheme());
 
     const head = document.createElement('div');
     head.className = 'head';
+    const titleWrap = document.createElement('div');
+    titleWrap.className = 'head-main';
+    const headIcon = document.createElement('img');
+    headIcon.className = 'head-icon';
+    headIcon.src = BRAND_ICON_URL;
+    headIcon.alt = '';
+    const headCopy = document.createElement('div');
+    headCopy.className = 'head-copy';
     const title = document.createElement('span');
+    title.className = 'head-title';
     title.textContent = 'InfoGuard - Make Secure';
+    const subtitle = document.createElement('span');
+    subtitle.className = 'head-subtitle';
+    subtitle.textContent = isNewTheme() ? 'Outlook-inspired secure compose theme' : 'Secure message flow';
+    headCopy.append(title, subtitle);
+    titleWrap.append(headIcon, headCopy);
     const x = document.createElement('span');
     x.className = 'x';
     x.textContent = '\u00d7';
     x.addEventListener('click', () => this.close());
-    head.append(title, x);
+    head.append(titleWrap, x);
     p.append(head);
+
+    const body = document.createElement('div');
+    body.className = 'panel-body';
+
+    if (isNewTheme()) {
+      const sectionTitle = document.createElement('p');
+      sectionTitle.className = 'section-title';
+      sectionTitle.textContent = 'Recipients';
+      const sectionSubtitle = document.createElement('p');
+      sectionSubtitle.className = 'section-subtitle';
+      sectionSubtitle.textContent = 'Review or enter a valid international mobile number for each recipient before securing the message.';
+      body.append(sectionTitle, sectionSubtitle);
+    }
 
     for (const email of this.emails) {
       const row = document.createElement('div');
       row.className = 'row';
+      if (isNewTheme()) {
+        const rowIcon = document.createElement('img');
+        rowIcon.className = 'row-icon';
+        rowIcon.src = RECIPIENT_ICON_URL;
+        rowIcon.alt = '';
+        const rowMain = document.createElement('div');
+        rowMain.className = 'row-main';
+        const label = document.createElement('label');
+        label.textContent = email;
+        const inputWrap = document.createElement('div');
+        inputWrap.className = 'input-wrap';
+        const phoneIcon = document.createElement('img');
+        phoneIcon.className = 'phone-icon';
+        phoneIcon.src = PHONE_ICON_URL;
+        phoneIcon.alt = '';
+        const input = document.createElement('input');
+        input.type = 'tel';
+        input.placeholder = '+972501234567';
+        input.value = this.currentValue(email);
+        if (this.bad.has(email)) inputWrap.classList.add('bad');
+        input.addEventListener('input', () => {
+          this.values.set(email, input.value);
+          inputWrap.classList.remove('bad');
+        });
+        inputWrap.append(phoneIcon, input);
+        rowMain.append(label, inputWrap);
+        row.append(rowIcon, rowMain);
+        body.append(row);
+        continue;
+      }
       const label = document.createElement('label');
       label.textContent = email;
       const input = document.createElement('input');
@@ -378,13 +614,13 @@ export class ComposeUI {
         input.classList.remove('bad');
       });
       row.append(label, input);
-      p.append(row);
+      body.append(row);
     }
 
     const status = document.createElement('div');
     status.className = 'status ' + this.status.kind;
     status.textContent = this.status.text;
-    p.append(status);
+    body.append(status);
 
     const btns = document.createElement('div');
     btns.className = 'btns';
@@ -427,18 +663,29 @@ export class ComposeUI {
 
     const rf = document.createElement('button');
     rf.textContent = 'Refresh';
+    if (isNewTheme()) {
+      rf.classList.add('icon-btn');
+      const rfIcon = document.createElement('img');
+      rfIcon.src = REFRESH_ICON_URL;
+      rfIcon.alt = '';
+      const rfLabel = document.createElement('span');
+      rfLabel.textContent = 'Refresh';
+      rf.textContent = '';
+      rf.append(rfIcon, rfLabel);
+    }
     rf.addEventListener('click', () => {
       this.stored.clear();
       this.lastSig = '';
       void this.refresh();
     });
     btns.append(rf);
-    p.append(btns);
+    body.append(btns);
 
     const meta = document.createElement('div');
     meta.className = 'meta';
     meta.textContent = `Version ${EXTENSION_VERSION} · Build ${EXTENSION_BUILD_ID}${this.senderEmail ? ` · Sender ${this.senderEmail}` : ''}`;
-    p.append(meta);
+    body.append(meta);
+    p.append(body);
   }
 
   private async makeSecure(sendAfter = false): Promise<boolean> {

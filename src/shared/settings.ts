@@ -5,6 +5,7 @@ export interface Settings {
   rest02BaseUrl: string;
   marker: string;
   anchorSelector: string;
+  theme: 'old' | 'new';
 }
 
 export const DEFAULTS: Settings = {
@@ -13,7 +14,8 @@ export const DEFAULTS: Settings = {
   oauthClientId: '',
   rest02BaseUrl: 'https://localhost:7043',
   marker: 'This message was sent securely and encrypted by the InfoBay System.\n##Reference##: ${Guid}',
-  anchorSelector: ''
+  anchorSelector: '',
+  theme: 'new'
 };
 
 export async function getSettings(): Promise<Settings> {

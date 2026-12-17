@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "InfoGuard for Gmail",
-  "version": "0.2.18",
+  "version": "0.2.20",
   "description": "Make Secure for Gmail compose: mobile-number lookup and secure-send marker.",
   "icons": {
     "16": "icons/icon16.png",
