@@ -1,0 +1,966 @@
+/* 
+ * InfoGuard Outlook Add-in Styles
+ * Updated design — Adobe XD assets integrated
+ */
+
+:root {
+  --ig-bg:           #ffffff;
+  --ig-bg-surface:   rgb(250, 250, 250);
+  --ig-bg-subtle:    rgb(244, 244, 244);
+  --ig-text:         rgb(38, 38, 38);
+  --ig-subtext:      rgb(110, 110, 110);
+  --ig-placeholder:  rgb(149, 149, 149);
+  --ig-accent:       #2764EC;
+  --ig-accent-hover: rgb(39, 100, 236);
+  --ig-border:       rgb(234, 234, 234);
+  --ig-border-mid:   rgb(218, 218, 218);
+  --ig-hover-bg:     rgb(244, 244, 244);
+  --ig-error:        rgb(204, 30, 66);
+  --ig-error-bg:     #fde7e9;
+  --ig-success:      #30c38a;
+
+  --ig-font: "Assistant", "Source Sans Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  --spacing-xs:  4px;
+  --spacing-s:   8px;
+  --spacing-m:   12px;
+  --spacing-l:   16px;
+  --spacing-xl:  20px;
+  --spacing-xxl: 24px;
+
+  --ig-radius-sm:   4px;
+  --ig-radius-md:   7px;
+  --ig-radius-pill: 50%;
+
+  --ig-shadow-card:
+    rgba(0, 0, 0, 0.12) 0px 0px 3px 0px,
+    rgba(0, 0, 0, 0.04) 0px 3px 8px 0px,
+    rgba(0, 0, 0, 0.08) 0px 4px 16px 0px;
+
+  /* Single source of truth for the brand gradient.
+     Both the border (.ig-container) and the header (.ig-topbar) reference
+     --ig-brand-gradient so they are always visually identical. */
+  --ig-grad-start:    #ff0007;
+  --ig-grad-end:      #3875ea;
+  --ig-brand-gradient: linear-gradient(to right, var(--ig-grad-start) 0%, var(--ig-grad-start) 40%, var(--ig-grad-end) 100%);
+
+  --ig-grad-start-secured: #18b94c;
+  --ig-brand-gradient-secured: linear-gradient(to right, var(--ig-grad-start-secured) 0%, var(--ig-grad-start-secured) 40%, var(--ig-grad-end) 100%);
+}
+
+.host-theme-dark {
+  --ig-bg: #ffffff;
+  --ig-text: rgb(38, 38, 38);
+  --ig-accent: #2764EC;
+}
+
+/* ============================================ */
+/* Base Layout                                  */
+/* ============================================ */
+
+html, body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--ig-bg) !important;
+  color: var(--ig-text) !important;
+  font-family: var(--ig-font);
+  font-size: 12px;
+  -webkit-font-smoothing: antialiased;
+  direction: rtl;
+}
+
+.ig-container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  overflow: hidden;
+  direction: rtl;
+  border: 5px solid transparent;
+  background-image:
+    linear-gradient(white, white),
+    var(--ig-brand-gradient);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  box-sizing: border-box;
+  transition: background-image 0.25s ease;
+}
+
+/* Secured state — recipients/attachments unchanged since last "secure send" press */
+.ig-container--secured {
+  background-image:
+    linear-gradient(white, white),
+    var(--ig-brand-gradient-secured);
+}
+
+/* Unsecured state (default / reset / stale snapshot) — explicit for clarity */
+.ig-container--unsecured {
+  background-image:
+    linear-gradient(white, white),
+    var(--ig-brand-gradient);
+}
+
+.ig-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  text-align: right;
+}
+
+/* ============================================ */
+/* Gradient Header — Rectangle_23.svg          */
+/* ============================================ */
+
+.ig-topbar {
+  background-image: var(--ig-brand-gradient);
+  padding: 6px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  min-height: 36px;
+  direction: ltr;
+  transition: background-image 0.25s ease;
+}
+
+/* Secured state — recipients/attachments unchanged since last "secure send" press */
+.ig-topbar--secured {
+  background-image: var(--ig-brand-gradient-secured);
+}
+
+/* Unsecured state (default / reset / stale snapshot) — explicit for clarity */
+.ig-topbar--unsecured {
+  background-image: var(--ig-brand-gradient);
+}
+
+.ig-topbar-left {
+  display: flex;
+  align-items: center;
+}
+
+.ig-topbar-right {
+  display: flex;
+  align-items: center;
+}
+
+/* Brand group: lock icon + InfoGuard text — on the right in RTL */
+.ig-topbar-brand-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ig-topbar-icon {
+  display: block;
+  flex-shrink: 0;
+  /* Make white for visibility on gradient */
+  filter: brightness(0) invert(1);
+}
+
+.ig-topbar-brand {
+  color: #ffffff;
+  font-family: 'Polin', var(--ig-font);
+  font-size: 22px;
+  font-weight: normal;
+  line-height: 30px;
+  letter-spacing: 0.22px;
+  white-space: nowrap;
+}
+
+/* Actions: refresh + dots — on the left in RTL */
+.ig-topbar-actions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.ig-topbar-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--ig-radius-sm);
+  transition: background 0.15s;
+}
+
+.ig-topbar-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.ig-topbar-btn img {
+  display: block;
+}
+
+/* ============================================ */
+/* Sections                                     */
+/* ============================================ */
+
+.ig-section {
+  padding: var(--spacing-l);
+}
+
+.ig-section-title {
+  margin: 0 0 var(--spacing-s) 0;
+  color: var(--ig-text);
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.ig-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-s);
+}
+
+.ig-divider {
+  height: 1px;
+  background-color: var(--ig-border);
+  margin: 0;
+}
+
+.ig-subtext {
+  color: var(--ig-subtext);
+  font-size: 11px;
+  line-height: 16px;
+  margin: 0;
+}
+
+/* ============================================ */
+/* Recipients List                              */
+/* ============================================ */
+
+.ig-recipients-list {
+  width: 100%;
+  border: 1px solid var(--ig-border);
+  border-radius: var(--ig-radius-sm);
+  overflow: hidden;
+}
+
+.ig-list-body {
+  max-height: 350px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+/* Each recipient row */
+.ig-list-row {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-s);
+  padding: 9px var(--spacing-m);
+  border-bottom: 1px solid var(--ig-border);
+  transition: background-color 0.1s ease;
+}
+
+.ig-list-row:hover { background-color: var(--ig-hover-bg); }
+.ig-list-row:last-child { border-bottom: none; }
+
+/* Avatar — uses Group_25.svg (red envelope) */
+.ig-recip-avatar {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ig-recip-avatar img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+}
+
+/* Info block */
+.ig-recip-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.ig-recipient-email {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ig-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+}
+
+/* Email styled as link per designer */
+.ig-recipient-email {
+  font-family: "Assistant", var(--ig-font);
+  font-size: 15px;
+  font-weight: normal;
+  line-height: 23px;
+  letter-spacing: 0px;
+  color: #2764EC;
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
+  text-align: left;
+  direction: ltr;
+  cursor: default;
+}
+
+.ig-recipient-email:hover {
+  text-decoration: underline;
+}
+
+/* Phone row: email+phone LEFT, + button RIGHT (LTR) */
+.ig-recip-phone-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 3px;
+  direction: ltr;
+}
+
+.ig-recip-phone {
+  font-size: 11px;
+  color: var(--ig-subtext);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  direction: ltr;
+}
+
+.ig-recip-phone img {
+  width: 11px;
+  height: 11px;
+  object-fit: contain;
+}
+
+.ig-phone-value {
+  font-size: 11px;
+  color: var(--ig-subtext);
+  direction: ltr;
+}
+
+.ig-recipient-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 0.5px solid var(--ig-border);
+}
+
+.ig-recipient-editor[hidden] {
+  display: none;
+}
+
+/* + / − toggle button */
+.ig-phone-add-btn {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--ig-radius-pill);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: opacity 0.15s;
+}
+
+.ig-phone-add-btn:hover { opacity: 0.7; }
+
+.ig-plus-minus-icon {
+  width: 20px;
+  height: 20px;
+  display: block;
+  object-fit: contain;
+}
+
+/* Field labels above inputs — bold per designer */
+.ig-field-label {
+  display: block;
+  font-family: var(--ig-font);
+  font-size: 12px;
+  font-weight: 700;
+  color: rgb(80, 80, 80);
+  line-height: 18px;
+  margin-bottom: 2px;
+  text-align: right;
+}
+
+/* Name fields wrapper */
+.ig-recipient-name-row {
+  display: flex;
+  gap: 6px;
+  direction: rtl;
+}
+
+.ig-name-field {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ig-name-field input,
+.ig-mobile-input-wrapper input,
+.ig-mobile-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--spacing-s);
+  font-family: adobe-clean, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 13.8px;
+  color: rgb(80, 80, 80);
+  border: 1px solid rgb(218, 218, 218);
+  border-radius: var(--ig-radius-sm);
+  background-color: var(--ig-bg);
+  box-sizing: border-box;
+  text-align: right;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ig-name-field input:focus,
+.ig-mobile-input-wrapper input:focus,
+.ig-mobile-input:focus {
+  border-color: var(--ig-accent);
+  outline: 2px solid var(--ig-accent);
+  outline-offset: -1px;
+}
+
+.ig-mobile-input.invalid {
+  border-color: var(--ig-error);
+  background-color: var(--ig-error-bg);
+}
+
+.ig-mobile-input::placeholder {
+  color: rgb(149, 149, 149);
+  font-style: italic;
+}
+
+/* ============================================ */
+/* More Options Modal — פעולות נוספות           */
+/* ============================================ */
+
+.ig-more-options-modal {
+  width: 90%;
+  max-width: 320px;
+  text-align: right;
+  direction: rtl;
+}
+
+.ig-more-options-close-row {
+  position: relative;
+  width: 100%;
+  min-height: 40px;
+  padding: 0;
+}
+
+.ig-more-options-close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--ig-text);
+  font-size: 18px;
+  line-height: 1;
+  padding: 0;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ig-more-options-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 var(--spacing-l) var(--spacing-s);
+  border-bottom: 1px solid var(--ig-border);
+}
+
+/* Title — from XD: bold 18px/23px Assistant, color #2764EC, right-aligned */
+.ig-more-options-title {
+  width: 100%;
+  margin: 0;
+  padding-right: 8px;
+  font-family: "Assistant", var(--ig-font);
+  font-size: 18px;
+  font-weight: bold;
+  line-height: 23px;
+  letter-spacing: 0px;
+  color: #2764EC;
+  text-align: right;
+}
+
+.ig-close-x {
+  font-style: normal;
+  font-size: 20px;
+}
+
+.ig-more-options-body {
+  padding: var(--spacing-s) var(--spacing-l) var(--spacing-l);
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+/* Toggle row: label on right, switch on left (RTL) */
+.ig-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 0.5px solid var(--ig-border);
+}
+
+.ig-toggle-row:last-child {
+  border-bottom: none;
+}
+
+.ig-toggle-row-label {
+  font-family: "Assistant", var(--ig-font);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  letter-spacing: 0px;
+  color: #262626;
+  text-align: right;
+}
+
+/* Switch built from designer SVGs: Group_43 (off) / Group_44 (on) */
+.ig-switch {
+  width: 25px;
+  height: 14px;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  flex-shrink: 0;
+  display: block;
+}
+
+.ig-switch img {
+  width: 25px;
+  height: 14px;
+  display: block;
+}
+
+.ig-send-params {
+  display: grid;
+  gap: 6px;
+  padding: var(--spacing-s) var(--spacing-m);
+  border: 1px solid var(--ig-border);
+  border-radius: var(--ig-radius-sm);
+  background: var(--ig-bg-surface);
+}
+
+.ig-send-param-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-s);
+  color: var(--ig-text);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.ig-send-param-item input { margin: 0; }
+
+/* ============================================ */
+/* Mobile input                                 */
+/* ============================================ */
+
+.ig-mobile-input-wrapper { position: relative; flex: 1; min-width: 0; }
+
+.ig-mobile-input {
+  width: 100%;
+  height: 32px;
+  padding: 0 var(--spacing-s);
+  font-size: 12px;
+  font-family: var(--ig-font);
+  border: 1px solid var(--ig-border-mid);
+  border-radius: var(--ig-radius-sm);
+  background-color: var(--ig-bg);
+  color: var(--ig-text);
+  transition: border-color 0.1s ease;
+  box-sizing: border-box;
+  text-align: right;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.ig-mobile-input:focus {
+  border-color: var(--ig-accent);
+  outline: 2px solid var(--ig-accent);
+  outline-offset: -1px;
+}
+
+.ig-mobile-input.invalid {
+  border-color: var(--ig-error);
+  background-color: var(--ig-error-bg);
+}
+
+.ig-mobile-input::placeholder {
+  color: var(--ig-placeholder);
+  font-style: italic;
+}
+
+.ig-phone-error {
+  margin-top: 2px;
+  color: var(--ig-error);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+/* ============================================ */
+/* Action button (expand)                       */
+/* ============================================ */
+
+.ig-actions-btn {
+  width: 28px;
+  height: 28px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: var(--ig-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--ig-text);
+  transition: all 0.1s ease;
+  flex-shrink: 0;
+}
+
+.ig-actions-btn:hover { background: var(--ig-hover-bg); }
+.ig-actions-btn.is-expanded { background: var(--ig-hover-bg); color: var(--ig-accent); }
+
+/* ============================================ */
+/* Loading / Empty State                        */
+/* ============================================ */
+
+.ig-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xxl) var(--spacing-l);
+  color: var(--ig-subtext);
+}
+
+.ms-Spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--ig-border);
+  border-top-color: var(--ig-accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: var(--spacing-m);
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.ig-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-xxl) var(--spacing-l);
+  text-align: center;
+  color: var(--ig-subtext);
+  gap: var(--spacing-s);
+}
+
+/* ============================================ */
+/* Validation Error                             */
+/* ============================================ */
+
+.ig-validation-error {
+  display: none;
+  margin: var(--spacing-m);
+  padding: var(--spacing-m);
+  border: 1px solid var(--ig-error);
+  background: var(--ig-error-bg);
+  color: var(--ig-error);
+  border-radius: var(--ig-radius-sm);
+  font-size: 11px;
+  line-height: 16px;
+  text-align: right;
+}
+
+/* ============================================ */
+/* Footer                                       */
+/* ============================================ */
+
+.ig-footer {
+  flex-shrink: 0;
+  border-top: 1px solid var(--ig-border);
+  background-color: var(--ig-bg);
+  padding: 10px var(--spacing-l) var(--spacing-l);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ig-secure-section { padding: 0; }
+
+.ig-secure-toggle-container {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ig-secure-info { text-align: center; }
+
+.ig-secure-title {
+  font-weight: 700;
+  margin: 0 0 2px 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--ig-text);
+}
+
+/* Blue action button */
+.ig-toggle-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-m);
+  padding: 12px var(--spacing-xl);
+  border: none;
+  border-radius: var(--ig-radius-md);
+  background-color: var(--ig-accent);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  width: 100%;
+  min-height: 44px;
+  box-shadow: var(--ig-shadow-card);
+  font-family: var(--ig-font);
+  box-sizing: border-box;
+}
+
+.ig-toggle-button:hover { background-color: var(--ig-accent-hover); }
+
+.ig-toggle-button[aria-pressed="true"] {
+  background-color: var(--ig-success);
+  background-image: linear-gradient(100deg, #3875ea, #18b94c);
+}
+.ig-toggle-button[aria-pressed="true"]:hover { background-image: linear-gradient(100deg, #2f63c9, #149c3f); }
+
+.ig-toggle-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ig-toggle-icon img { display: block; }
+
+.ig-toggle-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.2px;
+}
+
+/* Exit link — styled per designer specs */
+.ig-exit-button {
+  background: none;
+  border: none;
+  color: #2764EC;
+  font: normal normal normal 14px/23px var(--ig-font);
+  letter-spacing: 0px;
+  cursor: pointer;
+  text-align: center;
+  width: 100%;
+  padding: 2px 0;
+  text-decoration: underline;
+  opacity: 1;
+}
+
+.ig-exit-button:hover { opacity: 0.75; }
+
+.ig-footer-divider {
+  height: 1px;
+  background-color: var(--ig-border);
+  margin: 2px 0;
+}
+
+/* ============================================ */
+/* Version Footer                               */
+/* ============================================ */
+
+.ig-version-footer {
+  padding: 0 var(--spacing-m) 2px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 8px;
+  line-height: 1;
+  color: var(--ig-subtext);
+  gap: 0;
+  opacity: 0.78;
+}
+
+.ig-version-value {
+  font-family: 'Consolas', 'Courier New', monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============================================ */
+/* Fabric compat buttons                        */
+/* ============================================ */
+
+.ms-Button {
+  font-family: var(--ig-font);
+  font-size: 12px;
+  font-weight: 600;
+  height: 28px;
+  min-width: 60px;
+  padding: 0 var(--spacing-l);
+  border-radius: var(--ig-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-s);
+  cursor: pointer;
+  transition: all 0.1s ease-in-out;
+  border: 1px solid transparent;
+}
+
+.ms-Button--primary { background-color: var(--ig-accent); border-color: var(--ig-accent); color: #fff; }
+.ms-Button--primary:hover { background-color: var(--ig-accent-hover); }
+.ms-Button--default { background-color: transparent; border-color: var(--ig-border-mid); color: var(--ig-text); }
+.ms-Button--default:hover { background-color: var(--ig-hover-bg); }
+
+/* ============================================ */
+/* Success Modal                               */
+/* ============================================ */
+
+.ig-modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  background-color: rgba(0, 0, 0, 0.5);
+  z-index: 999999;
+  backdrop-filter: blur(2px);
+}
+
+.ig-modal-overlay.active {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ig-modal-dialog {
+  background: white;
+  border-radius: var(--ig-radius-md);
+  box-shadow: var(--ig-shadow-card);
+  width: 90%;
+  max-width: 500px;
+  max-height: 80vh;
+  overflow-y: auto;
+  animation: modalSlideIn 0.25s ease-out;
+}
+
+@keyframes modalSlideIn {
+  from { opacity: 0; transform: translateY(-30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.ig-success-modal {
+  max-width: 280px;
+  text-align: center;
+  background: url('assets/Path_65.svg') center / cover no-repeat;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.ig-success-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 0 4px;
+}
+
+.ig-success-modal-logo { display: block; }
+
+.ig-success-modal-brand {
+  font-family: 'Polin', var(--ig-font);
+  font-size: 18px;
+  font-weight: normal;
+  color: #ffffff;
+  letter-spacing: 0.18px;
+}
+
+.ig-success-modal-body {
+  padding: var(--spacing-l) var(--spacing-xl) var(--spacing-xxl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-l);
+}
+
+.ig-success-title { margin: 0; font-size: 16px; font-weight: 700; color: #ffffff; }
+.ig-success-text { margin: 0; font-size: 12px; color: rgba(255, 255, 255, 0.85); line-height: 1.6; }
+
+.ig-success-btn {
+  padding: var(--spacing-m) var(--spacing-xxl);
+  background: #ffffff;
+  color: var(--ig-accent);
+  border: none;
+  border-radius: var(--ig-radius-sm);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  min-width: 100px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ig-success-btn:hover { background: #f0f0f0; }
+
+/* ============================================ */
+/* Accessibility                               */
+/* ============================================ */
+
+.ig-toggle-button:focus-visible,
+.ig-topbar-btn:focus-visible,
+.ig-phone-add-btn:focus-visible,
+.ig-exit-button:focus-visible,
+.ms-Button:focus-visible {
+  outline: 2px solid var(--ig-accent);
+  outline-offset: 2px;
+}
+
+.ig-mobile-input:focus-visible,
+.ig-recipient-name-row input:focus-visible {
+  border-color: var(--ig-accent);
+  outline: 2px solid var(--ig-accent);
+  outline-offset: -1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
